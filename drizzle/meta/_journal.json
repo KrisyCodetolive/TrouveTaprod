@@ -15,6 +15,13 @@
       "when": 1797384730282,
       "tag": "0001_dry_caretaker",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797391442442,
+      "tag": "0002_breezy_shotgun",
+      "breakpoints": true
     }
   ]
 }

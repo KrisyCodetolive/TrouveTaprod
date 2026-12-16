@@ -161,3 +161,18 @@ export const report = pgTable("report", {
   status: text("status").notNull().default("open"), // open | closed
   createdAt: createdAt(),
 });
+
+/** Liste d'attente : les personnes intéressées avant l'ouverture, puis les invitations bêta envoyées depuis le back-office. */
+export const waitlist = pgTable("waitlist", {
+  id: id(),
+  name: text("name").notNull(),
+  email: text("email").notNull().unique(), // toujours en minuscules
+  source: text("source").notNull().default("arrangeur"),
+  consentAt: timestamp("consent_at").notNull().defaultNow(),
+  welcomeSentAt: timestamp("welcome_sent_at"),
+  welcomeError: text("welcome_error"),
+  inviteToken: text("invite_token").unique(),
+  invitedAt: timestamp("invited_at"),
+  inviteOpenedAt: timestamp("invite_opened_at"),
+  createdAt: createdAt(),
+});
