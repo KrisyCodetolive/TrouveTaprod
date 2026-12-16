@@ -1,0 +1,20 @@
+# Développement : seulement la base et le cache, accessibles depuis cette machine.
+name: trouvetaprod-dev
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ttp
+      POSTGRES_PASSWORD: ttp_dev
+      POSTGRES_DB: ttp
+    ports: ["127.0.0.1:5440:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "ttp"]
+      interval: 2s
+      retries: 20
+  redis:
+    image: redis:8-alpine
+    ports: ["127.0.0.1:6390:6379"]
+volumes:
+  pgdata:
