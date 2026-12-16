@@ -11,7 +11,10 @@ export const metadata: Metadata = {
   description: "Découvre, écoute et achète des instrumentales directement auprès des beatmakers.",
   applicationName: "TrouveTaprod",
   appleWebApp: { capable: true, title: "TrouveTaprod", statusBarStyle: "black-translucent" },
-  icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+  icons: {
+    icon: [{ url: "/icons/favicon.svg", type: "image/svg+xml" }, { url: "/favicon.ico", sizes: "any" }, { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+    apple: "/icons/apple-touch-icon.png",
+  },
 };
 
 export const viewport: Viewport = { themeColor: "#0b0614", width: "device-width", initialScale: 1 };
