@@ -35,5 +35,5 @@ export async function joinWaitlist(_: FormState, form: FormData): Promise<FormSt
   const [row] = await db.insert(schema.waitlist).values({ name, email }).onConflictDoNothing().returning({ id: schema.waitlist.id });
   // déjà inscrit : même réponse (on ne révèle pas qui est inscrit) et pas de second mail
   if (row) after(() => sendWelcome(row.id));
-  return { ok: `Merci ${name.split(" ")[0]} ! Ta place est réservée. Regarde ta boîte mail 📬` };
+  return { ok: `Merci ${name.split(" ")[0]} ! Ta place est réservée. Regarde ta boîte mail.` };
 }

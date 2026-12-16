@@ -1,6 +1,7 @@
 import { desc } from "drizzle-orm";
 import type { Metadata } from "next";
 import { db, schema } from "@/db";
+import { StatusIcon } from "@/components/status-icon";
 import { backofficeEnabled, isBackoffice } from "@/lib/backoffice";
 import { bulk, login, logout } from "./actions";
 
@@ -95,8 +96,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
                     <td className="p-3 font-semibold">{r.name}</td>
                     <td className="p-3">{r.email}</td>
                     <td className="p-3 whitespace-nowrap">{fmt(r.createdAt)}</td>
-                    <td className="p-3 whitespace-nowrap">{r.welcomeSentAt ? `✓ ${fmt(r.welcomeSentAt)}` : r.welcomeError ? <span title={r.welcomeError} className="text-red-300">✗ échec</span> : "…"}</td>
-                    <td className="p-3 whitespace-nowrap">{r.inviteOpenedAt ? `✓ ouvert ${fmt(r.inviteOpenedAt)}` : r.invitedAt ? `envoyée ${fmt(r.invitedAt)}` : "—"}</td>
+                    <td className="p-3 whitespace-nowrap">{r.welcomeSentAt ? <span className="inline-flex items-center gap-1.5"><StatusIcon kind="ok" size={16} />{fmt(r.welcomeSentAt)}</span> : r.welcomeError ? <span title={r.welcomeError} className="inline-flex items-center gap-1.5 text-red-300"><StatusIcon kind="fail" size={16} />échec</span> : "…"}</td>
+                    <td className="p-3 whitespace-nowrap">{r.inviteOpenedAt ? <span className="inline-flex items-center gap-1.5"><StatusIcon kind="ok" size={16} />ouvert {fmt(r.inviteOpenedAt)}</span> : r.invitedAt ? `envoyée ${fmt(r.invitedAt)}` : "—"}</td>
                   </tr>
                 ))}
                 {!rows.length && <tr><td colSpan={6} className="p-6 text-center text-mist-100/60">Personne pour le moment.</td></tr>}

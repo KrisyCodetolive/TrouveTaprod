@@ -5,6 +5,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { ActionForm } from "@/components/action-form";
 import Iridescence from "@/components/Iridescence";
 import { joinWaitlist } from "@/app/waitlist-actions";
+import { StatusIcon } from "@/components/status-icon";
 import { LOGO_DOT, LOGO_LETTERS, LOGO_SHADOW } from "@/components/logo-paths";
 
 type Cutout = { src: string; l: number; b: number; w: number; z: number; d: number; delay: number };
@@ -248,7 +249,8 @@ function JoinSheet({ onClose }: { onClose: () => void }) {
       <div className="squircle pop-in w-full max-w-md bg-night-950 p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-mist-100 [--sq-r:1.75rem]" onClick={(e) => e.stopPropagation()}>
         {done ? (
           <div className="space-y-4 py-4 text-center">
-            <p className="text-2xl font-extrabold">C&apos;est noté 🎶</p>
+            <div className="flex justify-center"><StatusIcon kind="ok" size={48} /></div>
+            <p className="text-2xl font-extrabold">C&apos;est noté</p>
             <p className="text-[15px] text-mist-100/80">{done}</p>
             <button type="button" onClick={onClose} className="squircle h-12 w-full bg-lilac-300 [--sq-r:1.4rem] font-extrabold text-night-950">Fermer</button>
           </div>

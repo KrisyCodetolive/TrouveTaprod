@@ -1,6 +1,7 @@
 import { and, eq, isNull } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { StatusIcon } from "@/components/status-icon";
 import { db, schema } from "@/db";
 
 export const metadata: Metadata = { title: "Invitation bêta · TrouveTaprod", robots: { index: false, follow: false } };
@@ -15,7 +16,8 @@ export default async function Page({ params }: { params: Promise<{ token: string
       <div className="max-w-sm space-y-4">
         {w ? (
           <>
-            <p className="text-3xl font-extrabold">Bienvenue {w.name.split(" ")[0]} 🎉</p>
+            <div className="flex justify-center"><StatusIcon kind="ok" size={44} /></div>
+            <p className="text-3xl font-extrabold">Bienvenue {w.name.split(" ")[0]}</p>
             <p className="text-mist-100/80">Tu fais partie des premiers testeurs. Connecte-toi et dis-nous ce que tu en penses.</p>
             <Link href="/connexion?next=/devenir-arrangeur" className="flex h-12 items-center justify-center rounded-2xl bg-lilac-300 font-extrabold text-night-950">Commencer</Link>
           </>
