@@ -1,0 +1,6 @@
+# Fichiers locaux de l'éditeur et de l'assistant
+.claude/settings.local.json
+.DS_Store
+*.log
+__pycache__/
+*.pyc
