@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
+import { ActionForm } from "@/components/action-form";
 import Iridescence from "@/components/Iridescence";
+import { joinWaitlist } from "@/app/waitlist-actions";
 import { LOGO_DOT, LOGO_LETTERS, LOGO_SHADOW } from "@/components/logo-paths";
 
 type Cutout = { src: string; l: number; b: number; w: number; z: number; d: number; delay: number };
@@ -109,11 +111,12 @@ const MIN_SPLASH = 2200; // le temps de voir l'animation du logo
 const MAX_SPLASH = 6000; // on n'attend jamais plus, même si une image traîne
 
 /** Page d'accueil des arrangeurs : un seul écran, sans défilement, façon affiche. */
-export function ArrangeurLanding({ loggedIn }: { loggedIn: boolean }) {
+export function ArrangeurLanding(_props: { loggedIn: boolean }) {
   const stage = useRef<HTMLDivElement>(null);
   const [calm, setCalm] = useState(false);
   const [wide, setWide] = useState(false);
   const [popped, setPopped] = useState<number | null>(null);
+  const [join, setJoin] = useState(false);
   const [phase, setPhase] = useState<"loading" | "exit" | "done">("loading");
 
   useEffect(() => {
@@ -215,16 +218,60 @@ export function ArrangeurLanding({ loggedIn }: { loggedIn: boolean }) {
       </div>
 
       <footer className="rise relative z-10 mx-auto w-full max-w-md space-y-2 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 text-center" style={{ animationDelay: "0.9s" }}>
-        <Link href={loggedIn ? "/devenir-arrangeur" : "/connexion?next=/devenir-arrangeur"}
+        <button type="button" onClick={() => setJoin(true)}
           className="squircle flex h-12 w-full items-center justify-center bg-lilac-300 [--sq-r:1.4rem] text-[16px] font-extrabold text-night-950 transition-transform active:scale-[0.98] md:h-14 md:text-lg">
-          {loggedIn ? "Devenir arrangeur" : "Commencer avec Google"}
-        </Link>
+          Réserver ma place
+        </button>
         <p className="text-[13px] text-mist-100/70 md:text-sm">
           Tu cherches des instrus ? <Link href="/" className="underline">Écouter les prods</Link>
         </p>
       </footer>
 
+      {join && <JoinSheet onClose={() => setJoin(false)} />}
+
       {phase !== "done" && <Splash exiting={phase === "exit"} />}
+    </div>
+  );
+}
+
+/** Fenêtre d'inscription à la liste d'attente (nom + e-mail). */
+function JoinSheet({ onClose }: { onClose: () => void }) {
+  const [done, setDone] = useState<string | null>(null);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [onClose]);
+  const field = "squircle h-12 w-full bg-white/10 px-4 text-[16px] text-mist-100 outline-none placeholder:text-mist-100/40 focus:ring-2 focus:ring-lilac-300 [--sq-r:1rem]";
+  return (
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 backdrop-blur-sm md:items-center" onClick={onClose} role="dialog" aria-modal="true" aria-label="Liste d'attente">
+      <div className="squircle pop-in w-full max-w-md bg-night-950 p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-mist-100 [--sq-r:1.75rem]" onClick={(e) => e.stopPropagation()}>
+        {done ? (
+          <div className="space-y-4 py-4 text-center">
+            <p className="text-2xl font-extrabold">C&apos;est noté 🎶</p>
+            <p className="text-[15px] text-mist-100/80">{done}</p>
+            <button type="button" onClick={onClose} className="squircle h-12 w-full bg-lilac-300 [--sq-r:1.4rem] font-extrabold text-night-950">Fermer</button>
+          </div>
+        ) : (
+          <>
+            <p className="text-2xl font-extrabold leading-tight">Rejoins les premiers arrangeurs</p>
+            <p className="mb-4 mt-1 text-[14px] text-mist-100/70">Laisse ton nom et ton e-mail. Certains inscrits seront invités à tester en avant-première.</p>
+            <ActionForm
+              action={async (s, f) => { const r = await joinWaitlist(s, f); if (r.ok) setDone(r.ok); return r; }}
+              submit="Réserver ma place"
+              className="space-y-3"
+            >
+              <input name="name" required minLength={2} maxLength={60} autoComplete="name" placeholder="Ton nom" className={field} />
+              <input name="email" type="email" required maxLength={254} autoComplete="email" placeholder="Ton e-mail" className={field} />
+              <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
+              <label className="flex items-start gap-2 text-[13px] text-mist-100/70">
+                <input type="checkbox" name="consent" required className="mt-0.5 size-4 accent-[#C9B3F5]" />
+                J&apos;accepte d&apos;être recontacté(e) par e-mail à propos de TrouveTaprod.
+              </label>
+            </ActionForm>
+          </>
+        )}
+      </div>
     </div>
   );
 }
