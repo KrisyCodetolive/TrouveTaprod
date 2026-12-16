@@ -22,15 +22,15 @@ const MOBILE: Cutout[] = [
   { src: "/arrangeurs/a8.webp", l: 26, b: -8, w: 49, z: 5, d: 20, delay: 0 },
 ];
 const DESKTOP: Cutout[] = [
-  { src: "/arrangeurs/a6.webp", l: 12, b: 40, w: 14, z: 1, d: 5, delay: 0.4 },
-  { src: "/arrangeurs/a4.webp", l: 23, b: 52, w: 17, z: 1, d: 6, delay: 1.1 },
-  { src: "/arrangeurs/a2.webp", l: 16, b: 6, w: 16, z: 2, d: 9, delay: 1.6 },
+  { src: "/arrangeurs/a6.webp", l: 12, b: 30, w: 14, z: 1, d: 5, delay: 0.4 },
+  { src: "/arrangeurs/a4.webp", l: 22, b: 40, w: 17, z: 1, d: 6, delay: 1.1 },
+  { src: "/arrangeurs/a2.webp", l: 17, b: 4, w: 16, z: 2, d: 9, delay: 1.6 },
   { src: "/arrangeurs/a7.webp", l: 28, b: -8, w: 22, z: 4, d: 16, delay: 1.3 },
-  { src: "/arrangeurs/a3.webp", l: 44, b: 57, w: 20, z: 3, d: 12, delay: 0.9 },
-  { src: "/arrangeurs/a8.webp", l: 44, b: -8, w: 21, z: 5, d: 20, delay: 0 },
-  { src: "/arrangeurs/a1.webp", l: 62, b: 60, w: 16, z: 1, d: 6, delay: 0.7 },
-  { src: "/arrangeurs/a5.webp", l: 75, b: 38, w: 17, z: 2, d: 9, delay: 0.2 },
-  { src: "/arrangeurs/a9.webp", l: 61, b: -8, w: 25, z: 4, d: 16, delay: 0.5 },
+  { src: "/arrangeurs/a3.webp", l: 38, b: 44, w: 20, z: 3, d: 12, delay: 0.9 },
+  { src: "/arrangeurs/a8.webp", l: 42, b: -8, w: 21, z: 5, d: 20, delay: 0 },
+  { src: "/arrangeurs/a1.webp", l: 53, b: 47, w: 16, z: 1, d: 6, delay: 0.7 },
+  { src: "/arrangeurs/a5.webp", l: 64, b: 26, w: 17, z: 2, d: 9, delay: 0.2 },
+  { src: "/arrangeurs/a9.webp", l: 56, b: -8, w: 25, z: 4, d: 16, delay: 0.5 },
 ];
 
 const MESSAGES = [
