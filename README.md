@@ -64,3 +64,11 @@ docker compose -f docker-compose.prod.yml --env-file .env.production run --rm mi
 - Vérification des e-mails et mot de passe oublié.
 - La signature audio de la Maquette est ajoutée par le beatmaker, pas par l'application.
 - Mentions légales à compléter ; contrat et confidentialité à faire relire par un juriste.
+
+## Liste d'attente et back-office
+
+- Sur `/arrangeur`, « Réserver ma place » enregistre nom + e-mail et envoie un mail de bienvenue.
+- **Back-office** : `/backoffice` (mot de passe = `BACKOFFICE_PASSWORD`). Liste, recherche, export CSV, « Inviter à la bêta » (envoie un lien personnel `/invitation/<jeton>`), renvoi du mail, suppression.
+- **Modifier les mails** : fichiers HTML `emails/bienvenue.html` et `emails/invitation.html` (variables `{{prenom}}`, `{{nom}}`, `{{lien}}` ; le sujet = balise `<title>`). Relancer l'appli après modification en production (image Docker à reconstruire).
+- **SMTP** : variables `SMTP_*` et `MAIL_FROM` du fichier `.env`. En dev : `docker compose up -d mailpit`, boîte de test sur http://localhost:8026.
+- Les invitations ne bloquent pas l'inscription : l'appli reste ouverte à tous pour l'instant.
