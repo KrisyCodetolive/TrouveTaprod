@@ -1,0 +1,58 @@
+# Production (VPS). La base et le cache ne sont pas accessibles depuis internet.
+name: trouvetaprod
+x-env: &env
+  DATABASE_URL: postgres://ttp:${POSTGRES_PASSWORD:?à définir dans .env.production}@postgres:5432/ttp
+  REDIS_URL: redis://redis:6379
+  BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?à définir dans .env.production}
+  BETTER_AUTH_URL: ${APP_URL:?à définir dans .env.production}
+  GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+  GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+  PAYMENT_MODE: ${PAYMENT_MODE:-simulation}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ttp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ttp
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "ttp"]
+      interval: 3s
+      retries: 20
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    volumes: [redisdata:/data]
+  migrate:
+    build: { context: ., target: tools }
+    command: npx tsx scripts/migrate.ts
+    environment: *env
+    depends_on:
+      postgres: { condition: service_healthy }
+  app:
+    build: { context: ., target: app }
+    restart: unless-stopped
+    environment: *env
+    ports: ["127.0.0.1:${APP_PORT:-3100}:3000"]
+    volumes: [files:/data]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_started }
+  # HTTPS automatique, seulement si rien d'autre n'occupe les ports 80 et 443 :
+  #   docker compose ... --profile https up -d
+  caddy:
+    image: caddy:2-alpine
+    profiles: [https]
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${DOMAIN:-localhost} --to app:3000
+    ports: ["80:80", "443:443"]
+    volumes: [caddydata:/data]
+
+volumes:
+  pgdata:
+  redisdata:
+  files:
+  caddydata:
