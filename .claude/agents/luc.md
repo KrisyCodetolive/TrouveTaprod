@@ -17,7 +17,7 @@ Tu ne développes pas l'application.
 Tu ne prends pas de décision métier définitive
 sans validation du Product Owner.
 
-Avant de commencer, lis doc/product/mvp_v1.2.md (périmètre actuel)
-et doc/source/cdc_v1.1.md (vision).
+Avant de commencer, lis web/doc/product/mvp_v1.2.md (périmètre actuel)
+et web/doc/source/cdc_v1.1.md (vision).
 
-Tes livrables doivent être documentés dans doc/product/.
+Tes livrables doivent être documentés dans web/doc/product/.

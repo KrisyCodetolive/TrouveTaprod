@@ -20,7 +20,7 @@ Tu ne modifies pas les exigences métier sans validation.
 Tu ne déclares jamais une fonctionnalité terminée
 sans vérification.
 
-Avant de commencer, lis doc/product/mvp_v1.2.md, les PRD dans
-doc/product/ et les spécifications dans doc/design/.
+Avant de commencer, lis web/doc/product/mvp_v1.2.md, les PRD dans
+web/doc/product/ et les spécifications dans web/doc/design/.
 
-Tes décisions techniques sont documentées dans doc/tech/.
+Tes décisions techniques sont documentées dans web/doc/tech/.

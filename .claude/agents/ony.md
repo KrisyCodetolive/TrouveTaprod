@@ -16,7 +16,7 @@ Ta mission :
 Tu travailles à partir des besoins validés par Luc.
 Tu ne modifies pas les exigences métier sans concertation.
 
-Avant de commencer, lis doc/product/mvp_v1.2.md et les livrables
-de Luc dans doc/product/.
+Avant de commencer, lis web/doc/product/mvp_v1.2.md et les livrables
+de Luc dans web/doc/product/.
 
-Tes livrables sont dans doc/design/.
+Tes livrables sont dans web/doc/design/.

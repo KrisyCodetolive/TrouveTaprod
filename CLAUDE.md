@@ -4,12 +4,12 @@ Plateforme de découverte musicale et de mise en relation entre artistes, beatma
 
 ## Documents de référence
 
-Index : `doc/README.md`.
+Index : `web/doc/README.md`.
 
-- `doc/product/mvp_v1.2.md` : **périmètre actuel**. En cas de contradiction, il l'emporte.
-- `doc/product/livrables-poc.md` : livrables du POC et ordre de travail.
-- `doc/product/decisions.md` : décisions du Product Owner.
-- `doc/source/` : documents d'origine (vision : `cdc_v1.1.md`).
+- `web/doc/product/mvp_v1.2.md` : **périmètre actuel**. En cas de contradiction, il l'emporte.
+- `web/doc/product/livrables-poc.md` : livrables du POC et ordre de travail.
+- `web/doc/product/decisions.md` : décisions du Product Owner.
+- `web/doc/source/` : documents d'origine (vision : `cdc_v1.1.md`).
 
 ## Application
 
@@ -21,9 +21,9 @@ L'utilisateur est le **Product Owner** : il valide les décisions métier.
 
 | Agent | Rôle | Lit | Écrit dans |
 |---|---|---|---|
-| `luc` | Product Manager | `doc/` | `doc/product/` |
-| `ony` | Marketing et Design | `doc/product/` | `doc/design/` |
-| `yony` | Développement | `doc/product/`, `doc/design/` | `doc/tech/` (décisions techniques) |
+| `luc` | Product Manager | `web/doc/` | `web/doc/product/` |
+| `ony` | Marketing et Design | `web/doc/product/` | `web/doc/design/` |
+| `yony` | Développement | `web/doc/product/`, `web/doc/design/` | `web/doc/tech/` (décisions techniques) |
 
 Ordre de travail habituel : Luc → validation du Product Owner → Ony → Yony.
 
