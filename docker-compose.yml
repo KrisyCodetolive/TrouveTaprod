@@ -2,7 +2,7 @@
 name: trouvetaprod
 x-env: &env
   DATABASE_URL: postgres://ttp:${POSTGRES_PASSWORD:?à définir en production}@postgres:5432/ttp
-  REDIS_URL: redis://redis:6379
+  REDIS_URL: ${REDIS_URL:-redis://redis:6379}
   BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?à définir en production}
   BETTER_AUTH_URL: ${APP_URL:?à définir en production}
   GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
@@ -34,6 +34,11 @@ services:
     image: redis:8-alpine
     restart: unless-stopped
     volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
   migrate:
     build: { context: ., target: tools }
     command: npx tsx scripts/migrate.ts
@@ -48,7 +53,7 @@ services:
     volumes: [files:/data]
     depends_on:
       migrate: { condition: service_completed_successfully }
-      redis: { condition: service_started }
+      redis: { condition: service_healthy }
 
 volumes:
   pgdata:
