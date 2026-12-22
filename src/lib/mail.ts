@@ -53,7 +53,7 @@ export async function sendTemplate(template: Template, to: string, name: string,
     subject,
     html,
     text,
-    attachments: ["logo", "vinyle"].map((cid) => ({
+    attachments: ["logo", "vinyle", ...(template === "invitation" ? ["arrow-right"] : [])].map((cid) => ({
       filename: `${cid}.png`, path: path.join(DIR, `${cid}.png`), cid,
     })),
   });
