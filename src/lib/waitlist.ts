@@ -1,3 +1,4 @@
+import { publicOrigin } from "./app-url";
 import { eq } from "drizzle-orm";
 import { randomBytes } from "node:crypto";
 import { db, schema } from "@/db";
@@ -5,7 +6,7 @@ import { sendTemplate } from "./mail";
 
 const { waitlist } = schema;
 
-export const appUrl = () => (process.env.APP_URL ?? process.env.BETTER_AUTH_URL ?? "http://localhost:3100").replace(/\/$/, "");
+export const appUrl = () => publicOrigin() ?? "http://localhost:3100";
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 300);
 

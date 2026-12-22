@@ -3,8 +3,10 @@ name: trouvetaprod
 x-env: &env
   DATABASE_URL: postgres://ttp:${POSTGRES_PASSWORD:?à définir en production}@postgres:5432/ttp
   REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+  REDIS_USERNAME: ${REDIS_USERNAME:-}
+  REDIS_PASSWORD: ${REDIS_PASSWORD:-}
   BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?à définir en production}
-  BETTER_AUTH_URL: ${APP_URL:?à définir en production}
+  BETTER_AUTH_URL: ${BETTER_AUTH_URL:-${APP_URL:?à définir en production}}
   GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
   GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
   PAYMENT_MODE: ${PAYMENT_MODE:-simulation}

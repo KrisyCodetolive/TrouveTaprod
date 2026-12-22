@@ -88,6 +88,12 @@ Console Google Cloud → écran de consentement OAuth → ID client OAuth (appli
 - **Modifier les e-mails** : `emails/bienvenue.html` et `emails/invitation.html`. Variables `{{prenom}}`, `{{nom}}`, `{{lien}}`. Le sujet est la balise `<title>`. Le logo est joint automatiquement (`<img src="cid:logo">`). En production, reconstruire l'image après modification.
 - **En local**, les e-mails arrivent dans Mailpit : http://localhost:8026. Pour un vrai envoi, renseignez les variables `SMTP_*` (par exemple Brevo) et une adresse `MAIL_FROM` validée chez le fournisseur.
 
+## Variables de déploiement
+
+- Définis `APP_URL` avec l’origine publique du site, par exemple `https://app.example.org`, sans chemin. Cette valeur a priorité sur `BETTER_AUTH_URL`. Si tu renseignes les deux, utilise la même valeur.
+- Avec le Redis privé du fichier Compose, laisse `REDIS_URL`, `REDIS_USERNAME` et `REDIS_PASSWORD` non définies.
+- Avec un Redis externe, utilise son URL de connexion complète, en conservant le protocole fourni (`redis://` ou `rediss://`). Si le fournisseur présente les identifiants séparément, utilise l’URL sans identifiants et renseigne `REDIS_PASSWORD` et, si nécessaire, `REDIS_USERNAME`. Ces variables authentifient le client et ne configurent pas le serveur Redis.
+
 ## Déploiement (VPS, Docker)
 
 Il faut un nom de domaine qui pointe vers le serveur : sans HTTPS, ni la connexion Google ni l'installation sur téléphone ne fonctionnent.
