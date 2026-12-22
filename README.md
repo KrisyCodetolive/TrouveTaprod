@@ -4,7 +4,7 @@ Le site sert la landing sur `/` et `/arrangeur`. Le back-office privé est sur `
 
 ## Hébergeur Docker
 
-1. Utiliser la racine du dépôt pour le déploiement. Sélectionner `docker-compose.yml`, service `app`, port HTTP interne `3000` et contrôle de santé `/health`. Si l’hébergeur demande un Dockerfile, choisir `Dockerfile` et monter un volume persistant sur `/data`.
+1. Utiliser la racine du dépôt pour le déploiement. Sélectionner `docker-compose.yml`, service `app`, port HTTP interne `80` et contrôle de santé `/health`. Si l’hébergeur demande un Dockerfile, choisir `Dockerfile` et monter un volume persistant sur `/data`.
 2. Pour activer le back-office, définir `BACKOFFICE_PASSWORD` dans les variables d’exécution. Générer un mot de passe unique avec `openssl rand -hex 24`.
 3. Pour les confirmations, renseigner `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` et `MAIL_FROM` avec une adresse d’envoi validée. Utiliser `false` sur le port 587 avec STARTTLS et `true` sur le port 465 avec TLS direct.
 4. Activer HTTPS sur le domaine. Avec un seul proxy de confiance qui transmet les en-têtes du client et si le conteneur est accessible uniquement via ce proxy, régler `PROXY_HOPS=1`. Par défaut, les limites de requêtes utilisent l’adresse de la connexion directe. Derrière un proxy non déclaré, les visiteurs se partagent ce quota.
@@ -17,11 +17,11 @@ Depuis la racine du projet, copier `.env.example` dans `.env.waitlist`, remplir 
 docker compose --env-file .env.waitlist up -d --build
 ```
 
-Le proxy de l’hôte peut joindre `127.0.0.1:3100`. Pour changer le port local, ajouter `APP_PORT` dans le fichier. La configuration du serveur utilise uniquement les variables indiquées pour la liste d’attente.
+Le proxy de l’hôte peut joindre `127.0.0.1:3100`. Le conteneur écoute sur le port 80. Pour publier également le port 80 sur l’hôte, définir `APP_PORT=80` uniquement si ce port est libre. La configuration du serveur utilise uniquement les variables indiquées pour la liste d’attente.
 
 ## Hébergeur Node.js
 
-Utiliser Node.js 22.13 ou supérieur. Installer avec `npm ci --include=dev`, compiler avec `npm run build` puis lancer `npm start`. Définir `DATA_DIR` sur un dossier persistant accessible en écriture, par exemple `/data`. Par défaut, Node utilise `./storage` et le port 3000. La route `/health` indique `trouvetaprod-waitlist`. Sans mot de passe, seul le back-office est désactivé.
+Utiliser Node.js 22.13 ou supérieur. Installer avec `npm ci --include=dev`, compiler avec `npm run build` puis lancer `npm start`. Définir `DATA_DIR` sur un dossier persistant accessible en écriture, par exemple `/data`. Par défaut, Node utilise `./storage` et le port 80. La route `/health` indique `trouvetaprod-waitlist`. Sans mot de passe, seul le back-office est désactivé.
 
 ## Données
 

@@ -104,4 +104,4 @@ app.get("/backoffice/export", (_req, res) => {
   const data = rows().map(r => [r.name, r.email, r.consent_at, r.sent_at].map(cell).join(","));
   res.attachment("liste-attente.csv").send("\uFEFFNom,Email,Inscription UTC,Bienvenue UTC\r\n" + data.join("\r\n"));
 });
-app.listen(Number(process.env.PORT || 3000), "0.0.0.0", () => console.log("trouvetaprod-waitlist · SQLite prêt"));
+app.listen(Number(process.env.PORT || 80), "0.0.0.0", () => console.log("trouvetaprod-waitlist · SQLite prêt"));
