@@ -12,15 +12,15 @@ import { LOGO_DOT, LOGO_LETTERS, LOGO_SHADOW } from "@/components/logo-paths";
 // Du sommet vers la base. Les coordonnées indiquent le centre horizontal,
 // le haut et la largeur de chaque portrait dans l’affiche.
 const PORTRAITS = [
-  [6, 50,  3, 23,  2],
-  [2, 37, 17, 26,  4],
-  [3, 63, 17, 26,  5],
-  [1, 25, 37, 29,  7],
-  [4, 75, 37, 28,  8],
-  [5, 50, 35, 27,  9],
-  [7, 17, 62, 35, 10],
-  [9, 84, 64, 39, 11],
-  [8, 48, 65, 37, 12],
+  [6, 50,  2, 18,  1],
+  [2, 36, 19, 21,  2],
+  [3, 64, 19, 21,  2],
+  [1, 24, 40, 23,  3],
+  [4, 76, 40, 23,  3],
+  [5, 50, 39, 23,  3],
+  [7, 16, 64, 27,  5],
+  [9, 84, 66, 30,  5],
+  [8, 50, 64, 27,  5],
 ].map(([id, x, top, w, depth]) => ({ src: `/arrangeurs/a${id}.webp`, x, top, w, depth }));
 
 const MESSAGES = [
@@ -158,7 +158,7 @@ export function ArrangeurLanding() {
         {on && <Aurora direction="bottom" colorStops={["#7733fb", "#ee7acb", "#6545ff"]}
           speed={0.45} height={0.55} blend={0.65} amplitude={0.85} paused={calm} intro={false} dpr={wide ? 0.7 : 0.85} />}
       </div>
-      <LandingSound ready={on} calm={calm} />
+
 
       <header className="rise relative z-10 flex items-start justify-between px-4 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-8 md:pt-6">
         <span className="squircle block overflow-hidden bg-mist-100 [--sq-r:1.6rem]">
@@ -182,11 +182,12 @@ export function ArrangeurLanding() {
       </div>
 
       {/* Affiche : les arrangeurs */}
-      <div className="arr-stage relative z-10 flex min-h-0 flex-1 items-end justify-center overflow-hidden [container-type:size]">
-        <div ref={stage} className="relative" style={{ width: wide ? "min(98cqw, 155cqh)" : "min(114cqw, 88cqh)", aspectRatio: wide ? "1.55" : "0.88", flexShrink: 0, ["--px" as string]: 0, ["--py" as string]: 0 }}>
+      <div className="arr-stage relative z-10 flex min-h-0 flex-1 items-center justify-center overflow-hidden [container-type:size]">
+        <LandingSound calm={calm} />
+        <div ref={stage} className="relative" style={{ width: wide ? "min(76cqw, 108cqh)" : "min(94cqw, 80cqh)", aspectRatio: wide ? "1.22" : "0.94", flexShrink: 0, ["--px" as string]: 0, ["--py" as string]: 0 }}>
           <div aria-hidden className="absolute inset-x-[10%] inset-y-[18%] rounded-full bg-violet-500/35 blur-3xl" />
           {PORTRAITS.map((c, i) => {
-            const width = wide ? c.w : c.w * 1.13;
+            const width = wide ? c.w : c.w * 1.06;
             return (
               <div key={c.src} className="absolute" style={{
                 left: `${c.x - width / 2}%`, top: `${c.top}%`, width: `${width}%`, zIndex: i + 1,
@@ -200,15 +201,15 @@ export function ArrangeurLanding() {
                     style={{ animationDelay: `${i * -0.7}s` }} />
                 </div>
               </div>
-          );
+            );
           })}
         </div>
       </div>
 
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[23%] bg-gradient-to-t from-[#10061f] via-[#16092c]/80 to-transparent" />
-      <footer className="rise relative z-20 -mt-14 mx-auto w-full max-w-md space-y-2 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 text-center" style={{ animationDelay: "0.9s" }}>
+      <footer className="rise relative z-20 -mt-4 mx-auto w-full max-w-md space-y-2 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 text-center" style={{ animationDelay: "0.9s" }}>
         <button type="button" onClick={() => setJoin(true)}
-          className="squircle flex h-12 w-full items-center justify-center bg-[#dcff77] shadow-[0_6px_34px_#11062599] [--sq-r:1.4rem] text-[16px] font-extrabold text-night-950 transition-transform active:scale-[0.98] md:h-14 md:text-lg">
+          className="squircle flex h-12 w-full items-center justify-center bg-lilac-300 shadow-[0_6px_34px_#11062599] [--sq-r:1.4rem] text-[16px] font-extrabold text-night-950 transition-transform active:scale-[0.98] md:h-14 md:text-lg">
           Réserver ma place
         </button>
         <p className="text-[13px] text-mist-100/70 md:text-sm">
