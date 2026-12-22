@@ -418,12 +418,15 @@ html[data-fx="lite"] .cutout { filter: drop-shadow(0 6px 10px rgb(0 0 0 / .45));
 
 /* Affiche arrangeurs */
 .arr-poster {
-  --hand: url("/arrangeurs/hand.svg") 2 2, pointer;
-  cursor: var(--hand);
+  --music-cursor: url("/arrangeurs/vinyl-play.svg") 2 2, pointer;
+  cursor: var(--music-cursor);
   background: #8851dc;
   overflow-y: auto;
 }
-.arr-poster :is(a, button) { cursor: var(--hand); }
+.arr-poster:has(.arr-wave[aria-pressed="true"]) {
+  --music-cursor: url("/arrangeurs/vinyl-beat.svg") 2 2, pointer;
+}
+.arr-poster :is(a, button) { cursor: var(--music-cursor); }
 .arr-poster header a, .arr-reserve { --sq-r: 1.25rem; }
 .arr-poster input { cursor: text; }
 .poster-art { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
@@ -477,13 +480,6 @@ html[data-fx="lite"] .cutout { filter: drop-shadow(0 6px 10px rgb(0 0 0 / .45));
 .arr-wave > span { pointer-events: none; }
 .arr-wave i { opacity: .65; background: #e6d8ff; }
 .arr-wave[aria-pressed="true"] i { opacity: 1; }
-.arr-volume {
-  position: fixed; z-index: 45; align-items: center; justify-content: center;
-  pointer-events: none; will-change: transform;
-  top: 0; left: 0; width: 36px; height: 36px;
-  color: #190e2c; background: #eee1ff; border-radius: 50%; border: 2px solid #190e2c;
-}
-.arr-volume:not([hidden]) { display: flex; }
 @media (hover:hover) and (pointer:fine) {
   .arr-reserve:hover { transform: translateY(-3px); }
 }
