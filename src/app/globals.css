@@ -415,3 +415,11 @@ html[data-fx="lite"] .cutout { filter: drop-shadow(0 6px 10px rgb(0 0 0 / .45));
 .pop-in { animation: pop-in 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.1) both; }
 [data-on="false"] .rise, [data-on="false"] .pop-in { animation: none; opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .rise, .pop-in { animation: none; opacity: 1; } }
+/* Affiche arrangeurs */
+.arr-stage { mask-image: linear-gradient(black 68%, transparent 99%); }
+@media (max-height: 530px) {
+  .arr-poster { overflow-y: auto; }
+  .arr-stage { min-height: 280px; }
+  .arr-title { min-height: 7rem; }
+  .arr-title > p:last-child { font-size: 22px; }
+}

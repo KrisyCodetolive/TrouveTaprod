@@ -13,5 +13,5 @@ export default async function Page() {
   const u = await currentUser();
   // Un arrangeur déjà inscrit n'a rien à faire ici : il retourne à son espace.
   if (u && (await creatorProfileOf(u.id))) redirect("/studio");
-  return <ArrangeurLanding loggedIn={!!u} />;
+  return <ArrangeurLanding />;
 }
