@@ -4,3 +4,8 @@ storage
 .env*
 !.env.example
 doc
+
+.git
+waitlist/node_modules
+waitlist/dist
+**/.env*

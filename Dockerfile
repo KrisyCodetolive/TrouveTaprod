@@ -1,30 +1,25 @@
- FROM node:22-alpine AS deps
+FROM node:22-bookworm-slim AS build
 WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci
+COPY waitlist/package*.json ./
+RUN npm ci --no-audit --no-fund
+COPY waitlist/ ./
+COPY src/components/arrangeur-landing.tsx src/components/action-form.tsx src/components/landing-sound.tsx src/components/poster-art.tsx src/components/logo-paths.ts src/components/status-icon.tsx ./src/components/
+COPY src/app/globals.css ./src/app/
+COPY src/lib/mail.ts ./src/lib/
+RUN node build.mjs && npm prune --omit=dev --no-audit --no-fund
 
-FROM deps AS build
-COPY . .
-# Valeur factice, uniquement pour la compilation.
-RUN BETTER_AUTH_SECRET=build-only-secret-not-used-at-runtime-000 npm run build
-
-# Outils : mise à jour de la base, création d'un administrateur
-FROM deps AS tools
-RUN apk add --no-cache ffmpeg
-COPY tsconfig.json ./
-COPY drizzle ./drizzle
-COPY scripts ./scripts
-COPY src ./src
-
-FROM node:22-alpine AS app
-RUN apk add --no-cache ffmpeg
+FROM node:22-bookworm-slim
 WORKDIR /app
-ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000 STORAGE_DIR=/data
-COPY --from=build /app/.next/standalone ./
-COPY --from=build /app/.next/static ./.next/static
-COPY --from=build /app/public ./public
-COPY --from=build /app/emails ./emails
+ENV NODE_ENV=production PORT=3000 DATA_DIR=/data
 RUN mkdir /data && chown node:node /data
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/dist ./
+COPY public/arrangeurs ./public/arrangeurs
+COPY public/brand ./public/brand
+COPY public/icons/favicon.svg ./public/
+COPY emails/bienvenue.html emails/logo.png emails/vinyle.png ./emails/
 USER node
+VOLUME ["/data"]
 EXPOSE 3000
-CMD ["node", "server.js"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s CMD ["node","-e","fetch('http://127.0.0.1:'+process.env.PORT+'/health').then(r=>process.exit(r.ok?0:1))"]
+CMD ["node","server.mjs"]

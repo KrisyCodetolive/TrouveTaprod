@@ -1,5 +1,11 @@
 # TrouveTaprod
 
+**Le déploiement par défaut sert uniquement la [liste d’attente et son back-office](waitlist/README.md).** Un conteneur, un volume SQLite sur `/data`, un mot de passe administrateur et des paramètres SMTP pour les confirmations.
+
+## Plateforme complète
+
+Le reste de ce guide concerne la plateforme Next.js. Elle utilise `Dockerfile.full` et `docker-compose.full.yml`.
+
 Plateforme de découverte musicale et de mise en relation entre artistes, beatmakers et arrangeurs. Marché prioritaire : Côte d'Ivoire.
 
 Les artistes écoutent des prods (instrumentales) dans un fil vertical façon TikTok, choisissent une offre et achètent. Ils peuvent aussi publier une **demande** (une idée fredonnée ou décrite) et recevoir des propositions d'arrangeurs. La plateforme prélève une commission de 5 %.
@@ -100,13 +106,13 @@ Il faut un nom de domaine qui pointe vers le serveur : sans HTTPS, ni la connexi
 
 ```bash
 cp .env.example .env.production      # puis remplir
-docker compose -f docker-compose.yml --env-file .env.production up -d --build
+docker compose -f docker-compose.full.yml --env-file .env.production up -d --build
 ```
 
 - Si les ports 80 et 443 sont libres, ajoutez `-f docker-compose.caddy.yml` avant `up` : le certificat est obtenu automatiquement.
 - Sinon, faites pointer votre serveur web existant vers `127.0.0.1:3100` en transmettant l'en-tête `Host` et en acceptant des envois de 120 Mo (`client_max_body_size 120m;` avec nginx).
 - Premier administrateur :
-  `docker compose -f docker-compose.yml --env-file .env.production run --rm migrate npx tsx scripts/make-admin.ts votre@email.com`
+  `docker compose -f docker-compose.full.yml --env-file .env.production run --rm migrate npx tsx scripts/make-admin.ts votre@email.com`
 
 ## Limites actuelles
 

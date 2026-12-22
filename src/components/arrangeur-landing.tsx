@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { ActionForm } from "@/components/action-form";
 import { PosterArt } from "./poster-art";
 import { LandingSound } from "./landing-sound";
-import { joinWaitlist } from "@/app/waitlist-actions";
+import type { joinWaitlist } from "@/app/waitlist-actions";
 import { StatusIcon } from "@/components/status-icon";
 import { LOGO_DOT, LOGO_LETTERS, LOGO_SHADOW } from "@/components/logo-paths";
 
@@ -101,7 +100,13 @@ const MIN_SPLASH = 1350; // le temps de voir l'animation du logo
 const MAX_SPLASH = 6000; // on n'attend jamais plus, même si une image traîne
 
 /** Page d'accueil des arrangeurs : un seul écran, sans défilement, façon affiche. */
-export function ArrangeurLanding() {
+type LandingProps = {
+  joinAction: typeof joinWaitlist;
+  loginLink?: React.ReactNode;
+  footerLink?: React.ReactNode;
+};
+
+export function ArrangeurLanding({ joinAction, loginLink, footerLink }: LandingProps) {
   const soundButton = useRef<HTMLButtonElement>(null);
   const [audible, setAudible] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
@@ -165,9 +170,7 @@ export function ArrangeurLanding() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/logo-c-empile.svg" alt="trouvetaprod" className="block h-14 w-auto md:h-[4.5rem]" />
         </span>
-        <Link href="/connexion?next=/devenir-arrangeur" className="squircle flex min-h-11 items-center px-2 text-sm font-semibold text-mist-100/90 md:text-base">
-          Se connecter
-        </Link>
+        {loginLink}
       </header>
 
       <div className="arr-title relative z-10 text-center">
@@ -219,12 +222,10 @@ export function ArrangeurLanding() {
           className="arr-reserve squircle mx-auto flex h-12 items-center justify-center bg-lilac-300 text-[16px] font-extrabold text-night-950 transition-transform active:scale-[0.98] md:h-14 md:text-lg">
           Réserver ma place
         </button>
-        <p className="text-[13px] text-mist-100/80 md:text-sm">
-          Tu cherches des instrus ? <Link href="/" className="underline">Écouter les prods</Link>
-        </p>
+        {footerLink}
       </footer>
 
-      {join && <JoinSheet onClose={() => setJoin(false)} />}
+      {join && <JoinSheet joinAction={joinAction} onClose={() => setJoin(false)} />}
 
       {phase !== "done" && <Splash exiting={phase === "exit"} />}
     </div>
@@ -232,7 +233,7 @@ export function ArrangeurLanding() {
 }
 
 /** Fenêtre d'inscription à la liste d'attente (nom + e-mail). */
-function JoinSheet({ onClose }: { onClose: () => void }) {
+function JoinSheet({ onClose, joinAction }: { onClose: () => void; joinAction: typeof joinWaitlist }) {
   const [done, setDone] = useState<string | null>(null);
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -255,7 +256,7 @@ function JoinSheet({ onClose }: { onClose: () => void }) {
             <p className="text-2xl font-extrabold leading-tight">Rejoins les premiers arrangeurs</p>
             <p className="mb-4 mt-1 text-[14px] text-mist-100/70">Laisse ton nom et ton e-mail. Certains inscrits seront invités à tester en avant-première.</p>
             <ActionForm
-              action={async (s, f) => { const r = await joinWaitlist(s, f); if (r.ok) setDone(r.ok); return r; }}
+              action={async (s, f) => { const r = await joinAction(s, f); if (r.ok) setDone(r.ok); return r; }}
               submit="Réserver ma place"
               className="space-y-3"
             >
