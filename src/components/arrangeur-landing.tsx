@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { ActionForm } from "@/components/action-form";
-import Aurora from "./Aurora";
+import { PosterArt } from "./poster-art";
 import { LandingSound } from "./landing-sound";
 import { joinWaitlist } from "@/app/waitlist-actions";
 import { StatusIcon } from "@/components/status-icon";
@@ -12,15 +12,15 @@ import { LOGO_DOT, LOGO_LETTERS, LOGO_SHADOW } from "@/components/logo-paths";
 // Du sommet vers la base. Les coordonnées indiquent le centre horizontal,
 // le haut et la largeur de chaque portrait dans l’affiche.
 const PORTRAITS = [
-  [6, 50,  2, 18,  1],
-  [2, 36, 19, 21,  2],
-  [3, 64, 19, 21,  2],
-  [1, 24, 40, 23,  3],
-  [4, 76, 40, 23,  3],
-  [5, 50, 39, 23,  3],
-  [7, 16, 64, 27,  5],
-  [9, 84, 66, 30,  5],
-  [8, 50, 64, 27,  5],
+  [2, 24, 13, 32, 2],
+  [3, 75, 13, 32, 2],
+  [4, 50,  3, 36, 3],
+  [6, 12, 42, 26, 4],
+  [1, 89, 42, 26, 4],
+  [7, 25, 55, 30, 5],
+  [9, 82, 56, 34, 5],
+  [5, 59, 46, 27, 6],
+  [8, 43, 48, 35, 7],
 ].map(([id, x, top, w, depth]) => ({ src: `/arrangeurs/a${id}.webp`, x, top, w, depth }));
 
 const MESSAGES = [
@@ -104,19 +104,16 @@ const MAX_SPLASH = 6000; // on n'attend jamais plus, même si une image traîne
 export function ArrangeurLanding() {
   const stage = useRef<HTMLDivElement>(null);
   const [calm, setCalm] = useState(false);
-  const [wide, setWide] = useState(false);
   const [popped, setPopped] = useState<number | null>(null);
   const [join, setJoin] = useState(false);
   const [phase, setPhase] = useState<"loading" | "exit" | "done">("loading");
 
   useEffect(() => {
     const rm = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const wd = window.matchMedia("(min-width: 768px) and (orientation: landscape)");
-    const set = () => { setCalm(rm.matches); setWide(wd.matches); };
+    const set = () => { setCalm(rm.matches); };
     set();
     rm.addEventListener("change", set);
-    wd.addEventListener("change", set);
-    return () => { rm.removeEventListener("change", set); wd.removeEventListener("change", set); };
+    return () => { rm.removeEventListener("change", set); };
   }, []);
 
   // Le logo sert de loader : on attend que les photos soient chargées (au moins MIN_SPLASH), puis il passe au premier plan.
@@ -154,11 +151,7 @@ export function ArrangeurLanding() {
   const on = phase !== "loading"; // la page apparaît quand le logo passe au premier plan
   return (
     <div data-on={on} className="arr-poster fixed inset-0 z-40 flex flex-col overflow-hidden bg-night-950 text-mist-100" onPointerMove={move}>
-      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_72%,#7540bc_0%,#28114e_49%,#10081f_90%)]">
-        {on && <Aurora direction="bottom" colorStops={["#7733fb", "#ee7acb", "#6545ff"]}
-          speed={0.45} height={0.55} blend={0.65} amplitude={0.85} paused={calm} intro={false} dpr={wide ? 0.7 : 0.85} />}
-      </div>
-
+      <PosterArt />
 
       <header className="rise relative z-10 flex items-start justify-between px-4 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-8 md:pt-6">
         <span className="squircle block overflow-hidden bg-mist-100 [--sq-r:1.6rem]">
@@ -170,7 +163,7 @@ export function ArrangeurLanding() {
         </Link>
       </header>
 
-      <div className="arr-title relative z-10 min-h-[8.6rem] px-5 pt-5 text-center md:min-h-[9.2rem] md:pt-12 lg:mx-auto lg:-mt-16 lg:w-[68%] lg:min-h-[11rem] lg:pt-2">
+      <div className="arr-title relative z-10 text-center">
         <p className="t-micro rise mb-2 flex items-center justify-center gap-2" style={{ animationDelay: "0.15s" }}>
           <span aria-hidden className="flex h-3 w-5 overflow-hidden rounded-[2px]">
             <i className="flex-1 bg-[#f77f00]" /><i className="flex-1 bg-white" /><i className="flex-1 bg-[#009e60]" />
@@ -183,11 +176,14 @@ export function ArrangeurLanding() {
 
       {/* Affiche : les arrangeurs */}
       <div className="arr-stage relative z-10 flex min-h-0 flex-1 items-center justify-center overflow-hidden [container-type:size]">
-        <LandingSound calm={calm} />
-        <div ref={stage} className="relative" style={{ width: wide ? "min(76cqw, 108cqh)" : "min(94cqw, 80cqh)", aspectRatio: wide ? "1.22" : "0.94", flexShrink: 0, ["--px" as string]: 0, ["--py" as string]: 0 }}>
-          <div aria-hidden className="absolute inset-x-[10%] inset-y-[18%] rounded-full bg-violet-500/35 blur-3xl" />
+        <div ref={stage} className="arr-collage">
+          <svg aria-hidden className="absolute inset-0 size-full overflow-visible" viewBox="0 0 1000 800">
+            <path fill="#d9ff69" d="M54 705 13 403 142 352 169 164 309 91 354 120 384 28 600 8 670 124 789 99 864 201 866 337 963 390 992 723Z"/>
+            <path fill="#f8efff" stroke="#211139" strokeWidth="5" d="M73 49Q87 145 158 150Q83 161 76 245Q60 159 -4 153Q65 141 73 49ZM893 63Q909 118 954 120Q910 128 901 183Q887 128 844 126Q892 118 893 63Z"/>
+            <path d="M962 205l-6 41-26 31 38-11 39 8-25-30Z" fill="#d9ff69" />
+          </svg>
           {PORTRAITS.map((c, i) => {
-            const width = wide ? c.w : c.w * 1.06;
+            const width = c.w;
             return (
               <div key={c.src} className="absolute" style={{
                 left: `${c.x - width / 2}%`, top: `${c.top}%`, width: `${width}%`, zIndex: i + 1,
@@ -206,13 +202,13 @@ export function ArrangeurLanding() {
         </div>
       </div>
 
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[23%] bg-gradient-to-t from-[#10061f] via-[#16092c]/80 to-transparent" />
-      <footer className="rise relative z-20 -mt-4 mx-auto w-full max-w-md space-y-2 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 text-center" style={{ animationDelay: "0.9s" }}>
+      <footer className="arr-footer rise relative z-20 text-center">
         <button type="button" onClick={() => setJoin(true)}
-          className="squircle flex h-12 w-full items-center justify-center bg-lilac-300 shadow-[0_6px_34px_#11062599] [--sq-r:1.4rem] text-[16px] font-extrabold text-night-950 transition-transform active:scale-[0.98] md:h-14 md:text-lg">
+          className="arr-reserve squircle mx-auto flex h-12 items-center justify-center bg-lilac-300 [--sq-r:1.4rem] text-[16px] font-extrabold text-night-950 transition-transform active:scale-[0.98] md:h-14 md:text-lg">
           Réserver ma place
         </button>
-        <p className="text-[13px] text-mist-100/70 md:text-sm">
+        <LandingSound calm={calm} ready={on} />
+        <p className="text-[13px] text-mist-100/80 md:text-sm">
           Tu cherches des instrus ? <Link href="/" className="underline">Écouter les prods</Link>
         </p>
       </footer>

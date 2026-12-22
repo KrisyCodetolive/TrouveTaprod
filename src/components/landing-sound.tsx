@@ -5,15 +5,25 @@ import { VolumeOff, VolumeUp } from "react-iconly";
 
 // Les 16 premières secondes sont déjà retirées du MP3. Le spectre précalculé
 // (32 bandes, 20 images/s) évite un AudioContext suspendu sur mobile.
-export function LandingSound({ calm }: { calm: boolean }) {
+export function LandingSound({ calm, ready }: { calm: boolean; ready: boolean }) {
   const audio = useRef<HTMLAudioElement>(null);
   const bars = useRef<HTMLSpanElement>(null);
   const badge = useRef<HTMLSpanElement>(null);
-  const [playing, setPlaying] = useState(false);
+  const [audible, setAudible] = useState(false);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (calm) return;
+    if (!ready) return;
+    const song = audio.current!;
+    song.muted = true;
+    song.volume = 0.52;
+    // Certains navigateurs bloquent même la lecture muette.
+    void song.play().catch(() => {});
+    return () => song.pause();
+  }, [ready]);
+
+  useEffect(() => {
+    if (calm || !ready) return;
     const song = audio.current!;
     const nodes = Array.from(bars.current!.children) as HTMLElement[];
     const controller = new AbortController();
@@ -22,23 +32,25 @@ export function LandingSound({ calm }: { calm: boolean }) {
       .then(res => res.ok ? res.arrayBuffer() : Promise.reject())
       .then(buffer => { data = new Uint8Array(buffer); })
       .catch(() => {});
+    const origin = performance.now();
     const timer = window.setInterval(() => {
-      if (song.paused || !data || document.hidden) return;
-      const start = Math.floor(song.currentTime * 20) * 32;
+      if (!data || document.hidden) return;
+      const seconds = song.paused ? (performance.now() - origin) / 1000 : song.currentTime;
+      const start = Math.floor(seconds * 20) * 32 % data.length;
       nodes.forEach((bar, i) => {
         const magnitude = data![start + Math.floor(Math.abs(i - 47.5) * 32 / 48)] ?? 0;
         bar.style.transform = `scaleY(${0.08 + magnitude / 280})`;
       });
     }, 50);
     return () => { clearInterval(timer); controller.abort(); };
-  }, [calm]);
+  }, [calm, ready]);
 
   return (
     <>
-      <audio ref={audio} loop preload="metadata" src="/arrangeurs/j-haine.mp3"
-        onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => setFailed(true)} />
-      <button type="button" className="arr-wave" disabled={failed} aria-pressed={playing}
-        aria-label={failed ? "Son indisponible" : playing ? "Couper le son" : "Activer le son"}
+      <audio ref={audio} loop muted preload="metadata" src="/arrangeurs/j-haine.mp3"
+        onPlaying={() => setAudible(!audio.current!.muted)} onPause={() => setAudible(false)} onError={() => setFailed(true)} />
+      <button type="button" className="arr-wave" disabled={failed} aria-pressed={audible}
+        aria-label={failed ? "Son indisponible" : audible ? "Couper le son" : "Activer le son"}
         onPointerMove={event => {
           if (event.pointerType !== "mouse" || !badge.current) return;
           const bounds = event.currentTarget.getBoundingClientRect();
@@ -48,18 +60,30 @@ export function LandingSound({ calm }: { calm: boolean }) {
         }}
         onClick={() => {
           const song = audio.current!;
-          if (!song.paused) return song.pause();
-          song.volume = 0.52;
-          void song.play().catch(() => setFailed(Boolean(song.error)));
+          if (!song.paused && !song.muted) {
+            song.muted = true;
+            setAudible(false);
+            return;
+          }
+          song.muted = false;
+          void song.play().then(() => setAudible(!song.muted)).catch(() => {
+            song.muted = true;
+            setAudible(false);
+            setFailed(Boolean(song.error));
+          });
         }}>
         <span ref={bars} aria-hidden className="absolute inset-0 flex items-center justify-between">
           {Array.from({ length: 96 }, (_, i) => (
-            <i key={i} className="h-full w-[0.54%] rounded-full bg-gradient-to-b from-lilac-300/20 via-white/55 to-lilac-300/10 transition-transform duration-100"
+            <i key={i} className="h-full w-[0.48%] rounded-full bg-lilac-300 transition-transform duration-100"
               style={{ transform: `scaleY(${(0.13 + 0.34 * Math.sin(i * 2.31) ** 2).toFixed(3)})` }} />
           ))}
         </span>
+        <span className="sound-label" aria-hidden>
+          {audible ? <VolumeUp size={18} /> : <VolumeOff size={18} />}
+          {failed ? "Son indisponible" : audible ? "Couper le son" : "Activer le son"}
+        </span>
         <span ref={badge} aria-hidden className="arr-volume">
-          {playing ? <VolumeUp size={19} /> : <VolumeOff size={19} />}
+          {audible ? <VolumeUp size={19} /> : <VolumeOff size={19} />}
         </span>
       </button>
     </>
