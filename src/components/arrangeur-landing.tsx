@@ -97,7 +97,7 @@ function Splash({ exiting }: { exiting: boolean }) {
 }
 
 const ALL_IMAGES = PORTRAITS.map(c => c.src);
-const MIN_SPLASH = 2200; // le temps de voir l'animation du logo
+const MIN_SPLASH = 1350; // le temps de voir l'animation du logo
 const MAX_SPLASH = 6000; // on n'attend jamais plus, même si une image traîne
 
 /** Page d'accueil des arrangeurs : un seul écran, sans défilement, façon affiche. */
@@ -133,7 +133,7 @@ export function ArrangeurLanding() {
       const wait = Math.max(0, (reduced ? 300 : MIN_SPLASH) - (performance.now() - t0));
       timers.push(setTimeout(() => {
         setPhase("exit");
-        timers.push(setTimeout(() => setPhase("done"), reduced ? 300 : 1000));
+        timers.push(setTimeout(() => setPhase("done"), reduced ? 50 : 780));
       }, wait));
     });
     return () => { alive = false; timers.forEach(clearTimeout); };
@@ -158,7 +158,7 @@ export function ArrangeurLanding() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/logo-c-empile.svg" alt="trouvetaprod" className="block h-14 w-auto md:h-[4.5rem]" />
         </span>
-        <Link href="/connexion?next=/devenir-arrangeur" className="flex min-h-11 items-center px-2 text-sm font-semibold text-mist-100/90 md:text-base">
+        <Link href="/connexion?next=/devenir-arrangeur" className="squircle flex min-h-11 items-center px-2 text-sm font-semibold text-mist-100/90 md:text-base">
           Se connecter
         </Link>
       </header>
@@ -176,6 +176,7 @@ export function ArrangeurLanding() {
 
       {/* Affiche : les arrangeurs */}
       <div className="arr-stage relative z-10 flex min-h-0 flex-1 items-center justify-center overflow-hidden [container-type:size]">
+        <LandingSound calm={calm} ready={on} />
         <div ref={stage} className="arr-collage">
           <svg aria-hidden className="absolute inset-0 size-full overflow-visible" viewBox="0 0 1000 800">
             <path fill="#d9ff69" d="M54 705 13 403 142 352 169 164 309 91 354 120 384 28 600 8 670 124 789 99 864 201 866 337 963 390 992 723Z"/>
@@ -190,7 +191,11 @@ export function ArrangeurLanding() {
                 transform: `translate3d(calc(var(--px) * ${c.depth}px * -1), calc(var(--py) * ${c.depth * 0.6}px * -1), 0)`,
                 transition: "transform 0.25s ease-out",
               }}>
-                <div className="pop-in" style={{ animationDelay: `${0.15 + i * 0.09}s` }}>
+                <div className="artist-entry" style={{
+                    animationDelay: `${[660, 710, 505, 820, 860, 940, 970, 1040, 1120][i]}ms`,
+                    ["--from-x" as string]: `${(c.x - 50) * 2}%`,
+                    ["--tilt" as string]: `${(c.x - 50) * 0.45}deg`,
+                  }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={c.src} alt="" draggable={false} onPointerDown={() => { setPopped(i); setTimeout(() => setPopped(null), 350); }}
                     className={`cutout block h-auto w-full select-none ${calm ? "" : "motion-safe:animate-[float_6s_ease-in-out_infinite]"} ${popped === i ? "scale-105" : "scale-100"} transition-transform duration-300`}
@@ -202,12 +207,11 @@ export function ArrangeurLanding() {
         </div>
       </div>
 
-      <footer className="arr-footer rise relative z-20 text-center">
+      <footer className="arr-footer relative z-20 text-center">
         <button type="button" onClick={() => setJoin(true)}
-          className="arr-reserve squircle mx-auto flex h-12 items-center justify-center bg-lilac-300 [--sq-r:1.4rem] text-[16px] font-extrabold text-night-950 transition-transform active:scale-[0.98] md:h-14 md:text-lg">
+          className="arr-reserve squircle mx-auto flex h-12 items-center justify-center bg-lilac-300 text-[16px] font-extrabold text-night-950 transition-transform active:scale-[0.98] md:h-14 md:text-lg">
           Réserver ma place
         </button>
-        <LandingSound calm={calm} ready={on} />
         <p className="text-[13px] text-mist-100/80 md:text-sm">
           Tu cherches des instrus ? <Link href="/" className="underline">Écouter les prods</Link>
         </p>

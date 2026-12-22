@@ -56,7 +56,7 @@ export function LandingSound({ calm, ready }: { calm: boolean; ready: boolean })
           const bounds = event.currentTarget.getBoundingClientRect();
           const x = event.clientX - bounds.left;
           badge.current.style.left = `${x + (x > bounds.width - 66 ? -48 : 16)}px`;
-          badge.current.style.top = `${event.clientY - bounds.top + 8}px`;
+          badge.current.style.top = `${Math.min(event.clientY - bounds.top + 8, bounds.height - 35)}px`;
         }}
         onClick={() => {
           const song = audio.current!;
@@ -77,10 +77,6 @@ export function LandingSound({ calm, ready }: { calm: boolean; ready: boolean })
             <i key={i} className="h-full w-[0.48%] rounded-full bg-lilac-300 transition-transform duration-100"
               style={{ transform: `scaleY(${(0.13 + 0.34 * Math.sin(i * 2.31) ** 2).toFixed(3)})` }} />
           ))}
-        </span>
-        <span className="sound-label" aria-hidden>
-          {audible ? <VolumeUp size={18} /> : <VolumeOff size={18} />}
-          {failed ? "Son indisponible" : audible ? "Couper le son" : "Activer le son"}
         </span>
         <span ref={badge} aria-hidden className="arr-volume">
           {audible ? <VolumeUp size={19} /> : <VolumeOff size={19} />}
