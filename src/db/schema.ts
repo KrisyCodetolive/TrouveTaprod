@@ -176,3 +176,10 @@ export const waitlist = pgTable("waitlist", {
   inviteOpenedAt: timestamp("invite_opened_at"),
   createdAt: createdAt(),
 });
+
+export const testLinks = pgTable("test_links", {
+  id: id(),
+  name: text("name").notNull(),
+  openedAt: timestamp("opened_at"),
+  createdAt: createdAt(),
+});

@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { db, schema } from "@/db";
 import { StatusIcon } from "@/components/status-icon";
 import { backofficeEnabled, isBackoffice } from "@/lib/backoffice";
-import { bulk, login, logout } from "./actions";
+import { TestLink } from "./test-link";
+import { createTestLink, bulk, login, logout } from "./actions";
 
 export const metadata: Metadata = { title: "Back-office · TrouveTaprod", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -29,6 +30,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
     );
   }
 
+  const links = await db.select().from(schema.testLinks).orderBy(desc(schema.testLinks.createdAt));
   const all = await db.select().from(schema.waitlist).orderBy(desc(schema.waitlist.createdAt));
   const day = 86_400_000;
   const now = new Date().getTime();
@@ -55,13 +57,32 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
     <div className={shell}>
       <div className="mx-auto max-w-5xl space-y-5 p-4 md:p-8">
         <header className="flex items-center justify-between gap-3">
-          <h1 className="text-2xl font-extrabold">Liste d&apos;attente</h1>
+          <h1 className="text-2xl font-extrabold">Back-office</h1>
           <div className="flex gap-2 text-sm">
             <a href="/backoffice/export" className="rounded-lg bg-white/10 px-3 py-2">Exporter CSV</a>
             <form action={logout}><button type="submit" className="rounded-lg bg-white/10 px-3 py-2">Quitter</button></form>
           </div>
         </header>
 
+        <section className="space-y-4 rounded-2xl border border-lilac-300/20 bg-lilac-300/5 p-5">
+          <h2 className="text-xl font-bold">Liens de test</h2>
+          <p className="text-sm text-mist-100/80">Crée un lien personnel à partager sans e-mail. Toute personne qui le reçoit peut l’ouvrir jusqu’à sa révocation.</p>
+          <form action={createTestLink} className="flex flex-wrap gap-2">
+            <input name="name" aria-label="Prénom ou pseudo" placeholder="Prénom ou pseudo" required maxLength={60} className="h-11 min-w-0 flex-auto rounded-lg bg-white/10 px-3" />
+            <button className="h-11 rounded-lg bg-lilac-300 px-4 font-bold text-night-950">Créer le lien</button>
+          </form>
+          {sp.err && <p role="alert" className="text-red-300">{sp.err}</p>}
+          {links.map((link) => (
+            <div key={link.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
+              <div className="min-w-0">
+                <p className="font-semibold break-all">{link.name}</p>
+                <p className="text-xs text-mist-100/70">Créé le {fmt(link.createdAt)} · {link.openedAt ? "Ouvert le " + fmt(link.openedAt) : "Pas encore ouvert"}</p>
+              </div>
+              <TestLink id={link.id} name={link.name} />
+            </div>
+          ))}
+        </section>
+        <h2 className="text-xl font-bold">Liste d’attente</h2>
         {sp.msg && <p role="status" className="rounded-lg bg-emerald-500/15 p-3 text-sm text-emerald-300">{sp.msg}</p>}
 
         <div className="grid grid-cols-2 gap-3 md:grid-cols-6">

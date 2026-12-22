@@ -1,6 +1,6 @@
 "use server";
 
-import { inArray } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db, schema } from "@/db";
@@ -38,4 +38,18 @@ export async function bulk(form: FormData) {
   }
   revalidatePath("/backoffice");
   redirect(`/backoffice?msg=${encodeURIComponent(msg)}`);
+}
+
+export async function createTestLink(form: FormData) {
+  await requireBackoffice();
+  const name = String(form.get("name") ?? "").trim();
+  if (!name || name.length > 60) redirect("/backoffice?err=Nom+invalide");
+  await db.insert(schema.testLinks).values({ name });
+  revalidatePath("/backoffice");
+}
+
+export async function revokeTestLink(id: string) {
+  await requireBackoffice();
+  await db.delete(schema.testLinks).where(eq(schema.testLinks.id, id));
+  revalidatePath("/backoffice");
 }

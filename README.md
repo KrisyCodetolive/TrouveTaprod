@@ -84,6 +84,7 @@ Console Google Cloud → écran de consentement OAuth → ID client OAuth (appli
 
 - `/arrangeur` : « Réserver ma place » enregistre un nom et un e-mail puis envoie le mail de bienvenue.
 - `/backoffice` : connexion par mot de passe. Liste, recherche, filtres, export CSV, invitation à la bêta (lien personnel `/invitation/<jeton>`), renvoi du mail, suppression.
+- Dans **Liens de test**, saisis un prénom ou un pseudo, crée le lien et copie-le pour le partager. Aucun e-mail n’est envoyé. Le lien reste valable jusqu’à révocation. La première ouverture peut provenir d’un aperçu automatique. Révoquer un lien ne désactive pas un compte existant.
 - **Modifier les e-mails** : `emails/bienvenue.html` et `emails/invitation.html`. Variables `{{prenom}}`, `{{nom}}`, `{{lien}}`. Le sujet est la balise `<title>`. Le logo est joint automatiquement (`<img src="cid:logo">`). En production, reconstruire l'image après modification.
 - **En local**, les e-mails arrivent dans Mailpit : http://localhost:8026. Pour un vrai envoi, renseignez les variables `SMTP_*` (par exemple Brevo) et une adresse `MAIL_FROM` validée chez le fournisseur.
 
