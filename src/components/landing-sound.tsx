@@ -1,15 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { VolumeOff, VolumeUp } from "react-iconly";
+type SoundProps = {
+  calm: boolean;
+  ready: boolean;
+  buttonRef: React.RefObject<HTMLButtonElement | null>;
+  audible: boolean;
+  setAudible: (value: boolean) => void;
+};
 
 // Les 16 premières secondes sont déjà retirées du MP3. Le spectre précalculé
 // (32 bandes, 20 images/s) évite un AudioContext suspendu sur mobile.
-export function LandingSound({ calm, ready }: { calm: boolean; ready: boolean }) {
+export function LandingSound({ calm, ready, buttonRef, audible, setAudible }: SoundProps) {
   const audio = useRef<HTMLAudioElement>(null);
   const bars = useRef<HTMLSpanElement>(null);
-  const badge = useRef<HTMLSpanElement>(null);
-  const [audible, setAudible] = useState(false);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -49,15 +53,8 @@ export function LandingSound({ calm, ready }: { calm: boolean; ready: boolean })
     <>
       <audio ref={audio} loop muted preload="metadata" src="/arrangeurs/j-haine.mp3"
         onPlaying={() => setAudible(!audio.current!.muted)} onPause={() => setAudible(false)} onError={() => setFailed(true)} />
-      <button type="button" className="arr-wave" disabled={failed} aria-pressed={audible}
+      <button ref={buttonRef} type="button" className="arr-wave" disabled={failed} aria-pressed={audible}
         aria-label={failed ? "Son indisponible" : audible ? "Couper le son" : "Activer le son"}
-        onPointerMove={event => {
-          if (event.pointerType !== "mouse" || !badge.current) return;
-          const bounds = event.currentTarget.getBoundingClientRect();
-          const x = event.clientX - bounds.left;
-          badge.current.style.left = `${x + (x > bounds.width - 66 ? -48 : 16)}px`;
-          badge.current.style.top = `${Math.min(event.clientY - bounds.top + 8, bounds.height - 35)}px`;
-        }}
         onClick={() => {
           const song = audio.current!;
           if (!song.paused && !song.muted) {
@@ -77,9 +74,6 @@ export function LandingSound({ calm, ready }: { calm: boolean; ready: boolean })
             <i key={i} className="h-full w-[0.48%] rounded-full bg-lilac-300 transition-transform duration-100"
               style={{ transform: `scaleY(${(0.13 + 0.34 * Math.sin(i * 2.31) ** 2).toFixed(3)})` }} />
           ))}
-        </span>
-        <span ref={badge} aria-hidden className="arr-volume">
-          {audible ? <VolumeUp size={19} /> : <VolumeOff size={19} />}
         </span>
       </button>
     </>

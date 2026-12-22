@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { VolumeOff, VolumeUp } from "react-iconly";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { ActionForm } from "@/components/action-form";
 import { PosterArt } from "./poster-art";
@@ -102,6 +103,9 @@ const MAX_SPLASH = 6000; // on n'attend jamais plus, même si une image traîne
 
 /** Page d'accueil des arrangeurs : un seul écran, sans défilement, façon affiche. */
 export function ArrangeurLanding() {
+  const soundButton = useRef<HTMLButtonElement>(null);
+  const badge = useRef<HTMLSpanElement>(null);
+  const [audible, setAudible] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
   const [calm, setCalm] = useState(false);
   const [popped, setPopped] = useState<number | null>(null);
@@ -141,6 +145,12 @@ export function ArrangeurLanding() {
 
   // Parallaxe : chaque personnage se décale selon sa profondeur quand le doigt ou la souris bouge.
   function move(e: React.PointerEvent) {
+    if (badge.current && e.pointerType === "mouse") {
+      const x = e.clientX + (e.clientX > window.innerWidth - 62 ? -48 : 16);
+      const y = e.clientY + (e.clientY > window.innerHeight - 62 ? -48 : 22);
+      badge.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      badge.current.hidden = false;
+    }
     if (calm || !stage.current) return;
     const r = stage.current.getBoundingClientRect();
     stage.current.style.setProperty("--px", String(((e.clientX - r.left) / r.width - 0.5) * 2));
@@ -150,7 +160,16 @@ export function ArrangeurLanding() {
 
   const on = phase !== "loading"; // la page apparaît quand le logo passe au premier plan
   return (
-    <div data-on={on} className="arr-poster fixed inset-0 z-40 flex flex-col overflow-hidden bg-night-950 text-mist-100" onPointerMove={move}>
+    <div data-on={on} className="arr-poster fixed inset-0 z-40 flex flex-col overflow-hidden bg-night-950 text-mist-100" onPointerMove={move}
+      onPointerLeave={() => { if (badge.current) badge.current.hidden = true; }}
+      onClick={event => {
+        if (!on || join || !(event.target instanceof Element)) return;
+        if (event.target.closest("a, button, input, [role=dialog]")) return;
+        soundButton.current?.click();
+      }}>
+      <span ref={badge} hidden aria-hidden className="arr-volume">
+        {audible ? <VolumeUp size={19} /> : <VolumeOff size={19} />}
+      </span>
       <PosterArt />
 
       <header className="rise relative z-10 flex items-start justify-between px-4 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-8 md:pt-6">
@@ -176,7 +195,7 @@ export function ArrangeurLanding() {
 
       {/* Affiche : les arrangeurs */}
       <div className="arr-stage relative z-10 flex min-h-0 flex-1 items-center justify-center overflow-hidden [container-type:size]">
-        <LandingSound calm={calm} ready={on} />
+        <LandingSound calm={calm} ready={on} buttonRef={soundButton} audible={audible} setAudible={setAudible} />
         <div ref={stage} className="arr-collage">
           <svg aria-hidden className="absolute inset-0 size-full overflow-visible" viewBox="0 0 1000 800">
             <path fill="#d9ff69" d="M54 705 13 403 142 352 169 164 309 91 354 120 384 28 600 8 670 124 789 99 864 201 866 337 963 390 992 723Z"/>

@@ -478,13 +478,13 @@ html[data-fx="lite"] .cutout { filter: drop-shadow(0 6px 10px rgb(0 0 0 / .45));
 .arr-wave i { opacity: .65; background: #e6d8ff; }
 .arr-wave[aria-pressed="true"] i { opacity: 1; }
 .arr-volume {
-  display: none; position: absolute; z-index: 25; align-items: center; justify-content: center;
-  top: calc(50% - 18px); left: 4%; width: 36px; height: 36px;
+  position: fixed; z-index: 45; align-items: center; justify-content: center;
+  pointer-events: none; will-change: transform;
+  top: 0; left: 0; width: 36px; height: 36px;
   color: #190e2c; background: #eee1ff; border-radius: 50%; border: 2px solid #190e2c;
 }
-.arr-wave:focus-visible .arr-volume { display: flex; }
+.arr-volume:not([hidden]) { display: flex; }
 @media (hover:hover) and (pointer:fine) {
-  .arr-wave:hover .arr-volume { display: flex; }
   .arr-reserve:hover { transform: translateY(-3px); }
 }
 @media (max-width: 900px) {
