@@ -41,7 +41,7 @@ Prérequis : Node 22, Docker, ffmpeg.
 ```bash
 npm install
 cp .env.example .env     # puis compléter (voir « Variables d'environnement »)
-docker compose up -d     # PostgreSQL (5440), Redis (6390), Mailpit (1026 / 8026)
+docker compose -f docker-compose.dev.yml up -d     # PostgreSQL (5440), Redis (6390), Mailpit (1026 / 8026)
 npm run db:migrate
 npm run seed             # 3 prods d'exemple (facultatif)
 npm run dev              # http://localhost:3100
@@ -93,13 +93,13 @@ Il faut un nom de domaine qui pointe vers le serveur : sans HTTPS, ni la connexi
 
 ```bash
 cp .env.example .env.production      # puis remplir
-docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+docker compose -f docker-compose.yml --env-file .env.production up -d --build
 ```
 
-- Si les ports 80 et 443 sont libres, ajoutez `--profile https` avant `up` : le certificat est obtenu automatiquement.
+- Si les ports 80 et 443 sont libres, ajoutez `-f docker-compose.caddy.yml` avant `up` : le certificat est obtenu automatiquement.
 - Sinon, faites pointer votre serveur web existant vers `127.0.0.1:3100` en transmettant l'en-tête `Host` et en acceptant des envois de 120 Mo (`client_max_body_size 120m;` avec nginx).
 - Premier administrateur :
-  `docker compose -f docker-compose.prod.yml --env-file .env.production run --rm migrate npx tsx scripts/make-admin.ts votre@email.com`
+  `docker compose -f docker-compose.yml --env-file .env.production run --rm migrate npx tsx scripts/make-admin.ts votre@email.com`
 
 ## Limites actuelles
 
