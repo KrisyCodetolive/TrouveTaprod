@@ -24,6 +24,7 @@ export async function renderEmail(template: Template, vars: Record<string, strin
     .replace(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, "$2 : $1")
     .replace(/<\/(p|h1|tr|div)>|<br\s*\/?>/gi, "\n")
     .replace(/<[^>]+>/g, "")
+    .replace(/^[ \t]+/gm, "")
     .replace(/&#39;/g, "'").replace(/&amp;/g, "&")
     .replace(/\n{3,}/g, "\n\n").trim();
   return { html, subject, text };
@@ -52,6 +53,8 @@ export async function sendTemplate(template: Template, to: string, name: string,
     subject,
     html,
     text,
-    attachments: [{ filename: "logo.png", path: path.join(DIR, "logo.png"), cid: "logo" }],
+    attachments: ["logo", "vinyle"].map((cid) => ({
+      filename: `${cid}.png`, path: path.join(DIR, `${cid}.png`), cid,
+    })),
   });
 }
